@@ -39,3 +39,10 @@ constexpr float STUCK_VAR     = 1e-7f;  // a live sensor always has some noise
 
 // ---- Bluetooth ----
 constexpr int  BLE_STATUS_MS   = 10000;  // status update to the phone every 10 s
+
+// ---- Battery ----
+constexpr uint32_t BATT_PERIOD_MS    = 60000;   // read the battery once a minute
+constexpr float    VBAT_DIVIDER      = 2.961f;  // board divider (1M + 510k) / 510k
+constexpr float    ADC_FULL_SCALE_MV = 3600.0f; // nRF52 ADC full scale
+constexpr int      VBAT_PLAUSIBLE_MV = 2500;    // below this = no battery attached
+constexpr int      VBAT_LOW_MV       = 3500;    // low battery warning
