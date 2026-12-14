@@ -10,6 +10,12 @@ static BLEStringCharacteristic alertChar ("62ef0001-1746-404d-a7c3-e6d902a31e5e"
                                           BLERead | BLENotify, MAX_LEN);
 static BLEStringCharacteristic statusChar("62ef0002-1746-404d-a7c3-e6d902a31e5e",
                                           BLERead | BLENotify, MAX_LEN);
+static BLEStringCharacteristic battText  ("62ef0003-1746-404d-a7c3-e6d902a31e5e",
+                                          BLERead | BLENotify, MAX_LEN);
+
+// Standard Battery Service: nRF Connect shows it as "Battery Level" in %
+static BLEService battService("180F");
+static BLEUnsignedCharCharacteristic battLevelChar("2A19", BLERead | BLENotify);
 
 static bool wasConnected = false;
 
@@ -22,10 +28,16 @@ bool bleBegin() {
 
   synapService.addCharacteristic(alertChar);
   synapService.addCharacteristic(statusChar);
+  synapService.addCharacteristic(battText);
   BLE.addService(synapService);
+
+  battService.addCharacteristic(battLevelChar);
+  BLE.addService(battService);
 
   alertChar.writeValue("NO EVENT");
   statusChar.writeValue("STARTING");
+  battText.writeValue("BATTERY --");
+  battLevelChar.writeValue(0);
 
   BLE.advertise();
   return true;
@@ -55,4 +67,13 @@ void bleSendAlert(uint8_t confidencePct, uint32_t eventTimeMs) {
 
 void bleSendStatus(const char* text) {
   statusChar.writeValue(text);
+}
+
+// Battery level two ways: readable text ("BATTERY 80%" or "BATTERY 20% LOW")
+// in our service, and the standard 0x2A19 number that phones understand
+void bleSetBattery(uint8_t percent, bool low) {
+  char msg[MAX_LEN + 1];
+  snprintf(msg, sizeof(msg), "BATTERY %u%%%s", (unsigned)percent, low ? " LOW" : "");
+  battText.writeValue(msg);
+  battLevelChar.writeValue(percent);
 }

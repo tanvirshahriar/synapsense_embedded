@@ -9,6 +9,7 @@
 #include "led_status.h"
 #include "ble_link.h"
 #include "detector.h"
+#include "battery.h"
 
 // ---- Timer ----
 // The hardware timer only raises a counter. The I2C read happens in loop(),
@@ -31,6 +32,20 @@ static int      samplesSinceHop = 0;
 
 static DetResult last = {};          // latest detector output
 static uint32_t lastBleStatus = 0;
+static uint32_t lastBattMs    = 0;
+
+// Battery: read it, send the level to the phone, print it
+static void updateBattery() {
+  int mV = batteryMilliVolts();
+  uint8_t pct = mV ? batteryPercent(mV) : 0;
+  bool low = mV && mV < VBAT_LOW_MV;
+  if (bleOk) bleSetBattery(pct, low);
+  if (Serial) {
+    Serial.print("battery=");  Serial.print(mV);
+    Serial.print("mV ");       Serial.print(pct); Serial.print("%");
+    Serial.println(low ? " LOW" : "");
+  }
+}
 
 static void handleSerialCommands() {
   // r / w / s = fake data: rest, walk, seizure (until the real sensor is in)
@@ -98,6 +113,9 @@ void setup() {
   bleOk = bleBegin();
   if (!bleOk) Serial.println("BLE failed to start");
 
+  batteryBegin();
+  updateBattery();   // first reading right away, then once a minute
+
   if (!imuOk || !bleOk) ledSet(LedState::Fault);   // keep running so the fault is visible
 
   sampleTicker.attach(&onSampleTick, std::chrono::milliseconds(SAMPLE_PERIOD_MS));
@@ -130,7 +148,13 @@ void loop() {
   ledUpdate();
   handleSerialCommands();
 
-  // 4. Status to the phone every 10 s, e.g. "OK s=0 miss=0"
+  // 4. Battery level once a minute
+  if (millis() - lastBattMs >= BATT_PERIOD_MS) {
+    lastBattMs = millis();
+    updateBattery();
+  }
+
+  // 5. Status to the phone every 10 s, e.g. "OK s=0 miss=0"
   if (bleOk && millis() - lastBleStatus >= BLE_STATUS_MS) {
     lastBleStatus = millis();
     char st[21];
