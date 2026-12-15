@@ -26,7 +26,6 @@ class SampleBuffer {
   }
 
   int  size() const { return count_; }
-  bool full() const { return count_ == N; }
 
  private:
   Sample data_[N];
