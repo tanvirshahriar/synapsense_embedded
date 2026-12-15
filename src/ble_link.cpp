@@ -54,8 +54,6 @@ void bleUpdate() {
   }
 }
 
-bool bleConnected() { return BLE.connected(); }
-
 // Example: "SEIZURE c=87 t=1234" (t = seconds since power-on)
 void bleSendAlert(uint8_t confidencePct, uint32_t eventTimeMs) {
   char msg[MAX_LEN + 1];

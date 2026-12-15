@@ -26,18 +26,16 @@ static float autocorr(int lag) {
 }
 
 Features computeFeatures(const SampleBuffer<BUFFER_SIZE>& buf) {
-  Features f = {0, 0, 0, 0, false, false};
+  Features f = {0, 0, 0, 0, false};
   const int n = ANALYSIS_SAMPLES;
   const int start = buf.size() - n;
 
-  // Means, gyro energy, saturation
+  // Means and gyro energy
   float mx = 0, my = 0, mz = 0, gyroSq = 0;
   for (int i = 0; i < n; i++) {
     const Sample& s = buf.at(start + i);
     mx += s.ax; my += s.ay; mz += s.az;
     gyroSq += s.gx * s.gx + s.gy * s.gy + s.gz * s.gz;
-    if (fabsf(s.ax) > ACC_SAT_G || fabsf(s.ay) > ACC_SAT_G || fabsf(s.az) > ACC_SAT_G)
-      f.saturated = true;
   }
   mx /= n; my /= n; mz /= n;
   f.gyroRms = sqrtf(gyroSq / n);

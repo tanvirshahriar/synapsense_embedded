@@ -24,8 +24,6 @@ void ledSet(LedState s) {
   stateStart = millis();
 }
 
-LedState ledGet() { return state; }
-
 // Non-blocking: decides on/off from elapsed time, no delay()
 void ledUpdate() {
   uint32_t t = millis() - stateStart;

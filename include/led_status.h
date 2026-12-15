@@ -10,5 +10,4 @@ enum class LedState {
 
 void ledBegin();
 void ledSet(LedState s);
-LedState ledGet();
 void ledUpdate();   // call often from loop(); never blocks

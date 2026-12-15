@@ -34,53 +34,12 @@ static bool realRead(Sample& s) {
   return true;
 }
 
-// ---------------- Fake IMU (kept for testing without the sensor) ----------------
-static FakeMode mode = FakeMode::Rest;
-
-void imuSetFakeMode(FakeMode m) { mode = m; }
-
-const char* imuFakeModeName() {
-  switch (mode) {
-    case FakeMode::Walk:    return "walk";
-    case FakeMode::Seizure: return "seizure";
-    default:                return "rest";
-  }
-}
-
-static float noise(float amp) { return amp * ((random(-1000, 1000)) / 1000.0f); }
-
-static void fakeSample(Sample& s) {
-  float t = millis() / 1000.0f;
-  s.ax = 0; s.ay = 0; s.az = 1.0f;
-  s.gx = 0; s.gy = 0; s.gz = 0;
-  switch (mode) {
-    case FakeMode::Rest:
-      s.ax += noise(0.02f); s.ay += noise(0.02f); s.az += noise(0.02f);
-      s.gx += noise(2);     s.gy += noise(2);     s.gz += noise(2);
-      break;
-    case FakeMode::Walk:
-      s.ax += 0.3f * sinf(2 * PI * 2.0f * t) + noise(0.05f);
-      s.ay += 0.2f * sinf(2 * PI * 2.0f * t + 1) + noise(0.05f);
-      s.gx += 60 * sinf(2 * PI * 2.0f * t) + noise(5);
-      break;
-    case FakeMode::Seizure:
-      s.ax += 1.5f * sinf(2 * PI * 4.0f * t) + noise(0.3f);
-      s.ay += 1.2f * sinf(2 * PI * 4.0f * t + 0.5f) + noise(0.3f);
-      s.az += 0.8f * sinf(2 * PI * 4.0f * t + 1) + noise(0.3f);
-      s.gx += 300 * sinf(2 * PI * 4.0f * t) + noise(30);
-      s.gy += 250 * sinf(2 * PI * 4.0f * t + 1) + noise(30);
-      break;
-  }
-}
-
 // ---------------- Public functions ----------------
 bool imuBegin() {
-  if (USE_FAKE_IMU) return true;
   return realBegin();
 }
 
 bool imuRead(Sample& s) {
   s.t_ms = millis();
-  if (USE_FAKE_IMU) { fakeSample(s); return true; }
   return realRead(s);
 }

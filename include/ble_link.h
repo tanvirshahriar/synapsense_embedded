@@ -12,7 +12,6 @@
 
 bool bleBegin();                                    // false if the radio fails to start
 void bleUpdate();                                   // call every loop(); never blocks
-bool bleConnected();
 void bleSendAlert(uint8_t confidencePct, uint32_t eventTimeMs);
 void bleSendStatus(const char* text);
 void bleSetBattery(uint8_t percent, bool low);

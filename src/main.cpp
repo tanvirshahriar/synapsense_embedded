@@ -24,7 +24,6 @@ static SampleBuffer<BUFFER_SIZE> window;
 // ---- Health ----
 static bool     imuOk         = false;
 static bool     bleOk         = false;
-static uint32_t samplesTaken  = 0;
 static uint32_t missedSamples = 0;   // timer fired again before we caught up
 static uint32_t badReads      = 0;
 static uint32_t badThisHop    = 0;
@@ -47,19 +46,6 @@ static void updateBattery() {
   }
 }
 
-static void handleSerialCommands() {
-  // r / w / s = fake data: rest, walk, seizure (until the real sensor is in)
-  // b = send a test alert over Bluetooth
-  while (Serial.available()) {
-    switch (Serial.read()) {
-      case 'r': imuSetFakeMode(FakeMode::Rest);    break;
-      case 'w': imuSetFakeMode(FakeMode::Walk);    break;
-      case 's': imuSetFakeMode(FakeMode::Seizure); break;
-      case 'b': bleSendAlert(99, millis());        break;
-    }
-  }
-}
-
 static const char* stateName(DetState s) {
   switch (s) {
     case DetState::Candidate: return "CHECK";
@@ -71,8 +57,7 @@ static const char* stateName(DetState s) {
 
 // One line per window: these are the numbers to tune thresholds with
 static void printWindow(const DetResult& r) {
-  Serial.print(USE_FAKE_IMU ? imuFakeModeName() : "imu");
-  Serial.print(" acc=");    Serial.print(r.f.accRms, 2);
+  Serial.print("acc=");    Serial.print(r.f.accRms, 2);
   Serial.print("g gyro=");  Serial.print(r.f.gyroRms, 0);
   Serial.print(" f=");      Serial.print(r.f.freqHz, 1);
   Serial.print("Hz rhythm="); Serial.print(r.f.rhythm, 2);
@@ -131,7 +116,6 @@ void loop() {
     Sample s;
     if (imuOk && imuRead(s)) {
       window.push(s);
-      samplesTaken++;
     } else {
       badReads++; badThisHop++;
     }
@@ -143,10 +127,9 @@ void loop() {
     }
   }
 
-  // 3. Keep Bluetooth, the LED and serial responsive
+  // 3. Keep Bluetooth and the LED responsive
   if (bleOk) bleUpdate();
   ledUpdate();
-  handleSerialCommands();
 
   // 4. Battery level once a minute
   if (millis() - lastBattMs >= BATT_PERIOD_MS) {

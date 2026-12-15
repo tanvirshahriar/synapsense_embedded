@@ -15,7 +15,6 @@ struct Features {
   float gyroRms;    // deg/s, rotation strength
   float freqHz;     // dominant rhythm, 0 if none found in 3-8 Hz
   float rhythm;     // 0..1, autocorrelation peak (1 = perfectly periodic)
-  bool  saturated;  // a reading hit the sensor limit
   bool  stuck;      // readings frozen (sensor fault)
 };
 
