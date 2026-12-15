@@ -1,7 +1,7 @@
-// Laptop test for the detector: g++ -O2 -std=c++17 -I../include simulate.cpp ../src/detector.cpp -o sim
-// Generates synthetic wrist signals for a tonic-clonic seizure and everyday
-// activities, runs the exact detector code on them, and reports alerts.
-// Synthetic data only checks the logic. Real thresholds are tuned on the board.
+// Laptop test for the detector (not part of the firmware; PlatformIO ignores this folder).
+// Build and run from the sim/ folder:
+//   g++ -O2 -std=c++17 -I../include simulate.cpp ../src/detector.cpp -o sim && ./sim
+// Results from the current detector are saved in sim/results.txt
 
 #include <cstdio>
 #include <cmath>

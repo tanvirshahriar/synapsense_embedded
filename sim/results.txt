@@ -1,0 +1,13 @@
+Scenario (20 random trials each)             alerts  time-to-alert  maxScore
+Tonic-clonic seizure                          20/20         15.3 s        25
+Weaker seizure                                19/20         20.3 s        25
+Very brief jerking (8 s)                       0/20              -        10
+Resting                                        0/20              -         0
+Walking                                        0/20              -         0
+Running                                        0/20              -         0
+Brushing teeth (2 min)                         0/20              -         0
+Waving hello (6 s)                             0/20              -         3
+Clapping (15 s)                                0/20              -         0
+Fall                                           0/20              -         0
+Vigorous shaking (8 s, e.g. drying hands)      0/20              -        11
+Vigorous shaking (20 s, e.g. cocktail)        20/20              -        23
